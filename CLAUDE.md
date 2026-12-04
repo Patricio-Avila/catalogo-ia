@@ -133,7 +133,7 @@ Del 2026-10-31 (ADR-0005, sustituye la vertical de ferretería del ADR-0004):
 | D-04 | Rúbrica del integrador | Pedirla al asesor. Condiciona extensión y secciones de documentos 2 y 3 |
 | D-05 | Caché semántica con pgvector | Trabajo futuro; solo si sobra tiempo y con verificación por pregunta sí/no |
 
-Cerradas el 2026-10-31 por ADR-0004: D-03 (hosting: GitHub Pages) y D-07 (categorías: tres verticales con dos categorías cada una). Cerrada el 2026-11-01: D-06 (repo `catalogo-ia`, MIT). Cerrada el 2026-11-16 por ADR-0003: D-01 (`AdaptadorInteractivo` activo por omisión sin costo y `AdaptadorGemini` enchufable; Jev diferido). El 2026-11-21 se decidió no correr el banco contra Gemini para no generar cargos: `AdaptadorGemini` queda sin evaluar. El adaptador interactivo daba 7/30; con las reglas generales del 2026-11-28 da 10/30 en memoria. No es un resultado ciego y tres consultas del banco piden valores fuera de rango (ADR-0003). D-08 (cambios respecto al documento 1), declarada el 2026-11-16 en el borrador del documento 2, quedó registrada el 2026-11-28 en ADR-0007, que es la lista única de cambios que citan los documentos 2 y 3. El 2026-11-28 se aceptó ADR-0006 (cliente sin framework). Fuera de alcance salvo que el equipo lo pida: calificación "útil / no útil" por búsqueda, app instalable, segundo cliente.
+Cerradas el 2026-10-31 por ADR-0004: D-03 (hosting: GitHub Pages) y D-07 (categorías: tres verticales con dos categorías cada una). Cerrada el 2026-11-01: D-06 (repo `catalogo-ia`, MIT). Cerrada el 2026-11-16 por ADR-0003: D-01 (`AdaptadorInteractivo` activo por omisión sin costo y `AdaptadorGemini` enchufable; Jev diferido). El 2026-11-21 se decidió no correr el banco contra Gemini para no generar cargos: `AdaptadorGemini` queda sin evaluar. El adaptador interactivo daba 7/30; con las reglas generales del 2026-11-28 da 10/30 en memoria. No es un resultado ciego y tres consultas del banco piden valores fuera de rango (ADR-0003). El 2026-12-03 se decidió activar `AdaptadorGemini` en la demo con un tope de 100 MXN al mes calculado en la base (migración 0011, enmienda de ADR-0003); al agotarse, responde el adaptador interactivo. D-08 (cambios respecto al documento 1), declarada el 2026-11-16 en el borrador del documento 2, quedó registrada el 2026-11-28 en ADR-0007, que es la lista única de cambios que citan los documentos 2 y 3. El 2026-11-28 se aceptó ADR-0006 (cliente sin framework). Fuera de alcance salvo que el equipo lo pida: calificación "útil / no útil" por búsqueda, app instalable, segundo cliente.
 
 ## 6. Arquitectura y flujo
 
@@ -255,6 +255,8 @@ Al 2026-11-20 (revisión): ocho migraciones. La 0007 agrega `filtrar_productos` 
 Detalle en `docs/mediciones/t8_resultados.md` §3.3.
 
 Al 2026-11-28: diez migraciones. La 0009 (2026-11-22) sube el `statement_timeout` del agente a 5 s por la latencia de la base en la nube; la meta de RNF-05 no cambia. La 0010 hace que `buscar_productos` devuelva `categoria` y `atributos` para la ficha del producto (la categoría sale de `producto` solo para la página devuelta; `filtrar_productos` no cambia) y quita «dosis» del aviso de farmacia; `03_diccionario` verifica que ningún aviso case con el vocabulario prohibido.
+
+Al 2026-12-03: once migraciones. La 0011 agrega el tope de gasto del modelo en `servicio` (`precio_modelo`, `tope_modelo`, `consumo_modelo`, `reservar_llamada_modelo`, `registrar_consumo_modelo`): 100 MXN al mes y 10 % al día, reserva del peor caso, falla cerrada (ADR-0003); `08_tope_modelo` lo prueba.
 
 ### 7.3 Lo que el documento 2 debe producir
 

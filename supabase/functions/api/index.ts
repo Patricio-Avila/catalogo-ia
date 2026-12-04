@@ -8,15 +8,17 @@
 // Sin URL_BASE_AGENTE la función no cae en silencio al catálogo de prueba: responde
 // 503 en todo salvo /salud. Para servir el catálogo en memoria hay que declararlo con
 // MODO_DEMO=1. GET /salud dice qué acceso y qué adaptador están activos.
+//
+// Con GEMINI_API_KEY, cada llamada a Gemini reserva antes su costo en la base
+// (servicio.reservar_llamada_modelo, migración 0011). Si el tope del mes o del día
+// no alcanza, o si no hay base, responde el intérprete sin costo.
 
 import { Buffer } from "node:buffer";
 import {
   AccesoMemoria,
   AccesoPostgres,
-  AdaptadorGemini,
-  AdaptadorInteractivo,
+  crearAdaptador,
   crearApp,
-  FIXTURES_DEMO,
   LimiteMemoria,
   socketTlsPropio,
 } from "./_core.mjs";
@@ -58,9 +60,7 @@ const socket = socketTlsPropio({
 });
 const acceso = urlBaseDatos ? new AccesoPostgres({ url: urlBaseDatos, max: 1, socket }) : new AccesoMemoria();
 if (sinBase) console.error("[api] Falta URL_BASE_AGENTE; define MODO_DEMO=1 para servir el catálogo de prueba en memoria");
-const adaptador = claveGemini
-  ? new AdaptadorGemini({ apiKey: claveGemini, modelo: modeloGemini })
-  : new AdaptadorInteractivo(FIXTURES_DEMO);
+const adaptador = crearAdaptador({ claveGemini, modeloGemini, presupuesto: acceso.presupuesto });
 const limiteGasto = new LimiteMemoria({ porMinuto, porDia });
 
 const app = crearApp({

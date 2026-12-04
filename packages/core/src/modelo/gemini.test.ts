@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { DICCIONARIO_BELLEZA } from "../datos_prueba/diccionarios";
-import { AdaptadorGemini, sanearEntradaUsuario } from "./gemini";
+import { AdaptadorGemini, extraerUso, sanearEntradaUsuario } from "./gemini";
 
 describe("AdaptadorGemini", () => {
   it("rechaza una apiKey vacía en el constructor", () => {
@@ -149,5 +149,29 @@ describe("AdaptadorGemini", () => {
     expect(res2.filtros).toEqual([]);
     expect(res2.aclaracion).not.toBeNull();
     expect(registrar).toHaveBeenCalledWith("[gemini] fallo en llamada al modelo", expect.objectContaining({ motivo: "timeout" }));
+  });
+});
+
+describe("extraerUso", () => {
+  it("lee los tokens de la API de Interactions y suma el razonamiento a la salida", () => {
+    expect(extraerUso({ usage: { total_input_tokens: 1800, total_output_tokens: 40, total_reasoning_tokens: 12 } })).toEqual({
+      tokensEntrada: 1800,
+      tokensSalida: 52,
+    });
+  });
+
+  it("acepta los nombres de generateContent", () => {
+    expect(extraerUso({ usageMetadata: { promptTokenCount: 900, candidatesTokenCount: 30, thoughtsTokenCount: 5 } })).toEqual({
+      tokensEntrada: 900,
+      tokensSalida: 35,
+    });
+  });
+
+  it("devuelve null si falta un conteo o no es un número válido", () => {
+    expect(extraerUso({})).toBeNull();
+    expect(extraerUso({ usage: { total_input_tokens: 10 } })).toBeNull();
+    expect(extraerUso({ usage: { total_input_tokens: -1, total_output_tokens: 5 } })).toBeNull();
+    expect(extraerUso({ usage: { total_input_tokens: "10", total_output_tokens: 5 } })).toBeNull();
+    expect(extraerUso(null)).toBeNull();
   });
 });

@@ -5,6 +5,7 @@
 // también sin una instancia activa de PostgreSQL.
 
 import { CacheMemoria, type CacheInterpretaciones } from "../cache/clave";
+import { PRESUPUESTO_CERRADO, type PresupuestoModelo } from "../modelo/presupuesto";
 import type { Diccionario, Vertical } from "../contrato/diccionario";
 import type { Dominio, Filtro, ObjetoFiltros, Operador } from "../contrato/filtros";
 import type { Faceta, Resultado, ResultadoBusqueda } from "../contrato/respuestas";
@@ -23,6 +24,8 @@ interface ProductoEvaluado {
 export class AccesoMemoria implements AccesoDatos {
   readonly nombre = "memoria";
   readonly cache: CacheInterpretaciones = new CacheMemoria();
+  /** Sin base no hay tope verificable: el modelo que cobra no se llama. */
+  readonly presupuesto: PresupuestoModelo = PRESUPUESTO_CERRADO;
   private readonly productos: readonly ProductoCatalogo[];
 
   constructor(productos: readonly ProductoCatalogo[] = PRODUCTOS_PRUEBA) {

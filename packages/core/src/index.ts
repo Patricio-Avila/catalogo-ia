@@ -59,7 +59,7 @@ export type {
 export { extraerNumeros } from "./extractor/numerico";
 
 // Modelo
-export type { AdaptadorModelo, PeticionModelo, RespuestaModelo, AclaracionPropuesta } from "./modelo/interfaz";
+export type { AdaptadorModelo, PeticionModelo, RespuestaModelo, AclaracionPropuesta, UsoModelo } from "./modelo/interfaz";
 export { AdaptadorFixtures } from "./modelo/fixtures";
 export type { FixturesModelo } from "./modelo/fixtures";
 export { AdaptadorInteractivo } from "./modelo/heuristico";
@@ -68,8 +68,18 @@ export {
   MODELO_GEMINI_POR_OMISION,
   URL_GEMINI_INTERACTIONS,
   sanearEntradaUsuario,
+  extraerUso,
+  construirInstruccionSistema,
 } from "./modelo/gemini";
 export type { OpcionesGemini } from "./modelo/gemini";
+export {
+  AdaptadorConPresupuesto,
+  PresupuestoMemoria,
+  PRESUPUESTO_CERRADO,
+  TOKENS_ENTRADA_RESERVADOS,
+  crearAdaptador,
+} from "./modelo/presupuesto";
+export type { PresupuestoModelo, AdaptadorConCosto, OpcionesConPresupuesto, OpcionesCrearAdaptador } from "./modelo/presupuesto";
 
 // Interpretación y acciones
 export { interpretarPeticion, nivelDe, UMBRALES } from "./interpretar";

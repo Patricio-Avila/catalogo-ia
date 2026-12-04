@@ -110,8 +110,8 @@ export async function interpretarPeticion(p: ParametrosInterpretar): Promise<Int
   const aplicables = validado.objeto.filtros.filter((f) => nivelDe(f.confianza) !== "baja");
   const dudosos = validado.objeto.filtros.filter((f) => nivelDe(f.confianza) === "baja");
 
-  // guardar en caché solo lo que pasó G1 y no venía de ahí
-  if (clave && p.cache && origen !== "cache" && validado.objeto.filtros.length > 0) {
+  // guardar en caché solo lo que pasó G1, no venía de ahí y no lo dio el respaldo del tope
+  if (clave && p.cache && origen !== "cache" && respuesta.respaldo !== true && validado.objeto.filtros.length > 0) {
     await p.cache.guardar(clave, {
       categoria: validado.objeto.categoria,
       filtros: validado.objeto.filtros.map(({ atributo, operador, valor, confianza, fragmento }) =>

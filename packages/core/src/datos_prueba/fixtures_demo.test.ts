@@ -33,9 +33,16 @@ describe("FIXTURES_DEMO", () => {
   });
 
   it("el cliente web, la Edge Function y el arnés usan FIXTURES_DEMO y no los de pruebas", () => {
-    for (const archivo of ["apps/web/src/cliente_api.ts", "supabase/functions/api/index.ts", "eval/correr.ts"]) {
+    // La Edge Function toma su adaptador de crearAdaptador (modelo/presupuesto.ts).
+    const usos: [string, string][] = [
+      ["apps/web/src/cliente_api.ts", "FIXTURES_DEMO"],
+      ["supabase/functions/api/index.ts", "crearAdaptador"],
+      ["packages/core/src/modelo/presupuesto.ts", "FIXTURES_DEMO"],
+      ["eval/correr.ts", "FIXTURES_DEMO"],
+    ];
+    for (const [archivo, marcador] of usos) {
       const fuente = leer(archivo);
-      expect(fuente, archivo).toContain("FIXTURES_DEMO");
+      expect(fuente, archivo).toContain(marcador);
       expect(fuente, archivo).not.toContain("FIXTURES_MODELO");
     }
   });

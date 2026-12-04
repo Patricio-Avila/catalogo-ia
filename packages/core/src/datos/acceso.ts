@@ -21,10 +21,14 @@
 //       (fase B; todavía sin método aquí)
 //   servicio.cache_obtener(p_clave text) returns jsonb            (SECURITY DEFINER)
 //   servicio.cache_guardar(p_clave text, p_entrada jsonb) returns void (SECURITY DEFINER)
+//   servicio.reservar_llamada_modelo(p_modelo text) returns bigint  (SECURITY DEFINER, tope de gasto)
+//   servicio.registrar_consumo_modelo(p_reserva bigint, p_tokens_entrada int, p_tokens_salida int) returns void
 // El rol del agente tiene EXECUTE en estas funciones y nada más.
 
 import postgres from "postgres";
 import type { CacheInterpretaciones, EntradaCache } from "../cache/clave";
+import type { UsoModelo } from "../modelo/interfaz";
+import type { PresupuestoModelo } from "../modelo/presupuesto";
 import { Diccionario, Vertical } from "../contrato/diccionario";
 import type { Dominio, ObjetoFiltros } from "../contrato/filtros";
 import { Faceta, Resultado, type ResultadoBusqueda } from "../contrato/respuestas";
@@ -43,6 +47,8 @@ export interface AccesoDatos {
   buscar(objeto: ObjetoFiltros, limite?: number): Promise<ResultadoBusqueda>;
   facetas(objeto: ObjetoFiltros, atributos?: string[]): Promise<Faceta[]>;
   readonly cache: CacheInterpretaciones;
+  /** Tope de gasto del modelo. Sin base es PRESUPUESTO_CERRADO: el modelo que cobra no se llama. */
+  readonly presupuesto: PresupuestoModelo;
   cerrar(): Promise<void>;
 }
 
@@ -153,12 +159,13 @@ export function opcionesConexion(opciones: OpcionesPostgres): postgres.Options<R
  * en uno solo, lo que ahorra una ida y vuelta por consulta a través del pooler.
  * jsonb (sql.json) y booleanos ya llevan tipo.
  */
-export const OID = { texto: 25, entero: 23, arregloTexto: 1009 } as const;
+export const OID = { texto: 25, entero: 23, enteroGrande: 20, arregloTexto: 1009 } as const;
 
 export function parametrosTipados(sql: postgres.Sql) {
   return {
     texto: (valor: string | null) => sql.typed(valor, OID.texto),
-    entero: (valor: number) => sql.typed(valor, OID.entero),
+    entero: (valor: number | null) => sql.typed(valor, OID.entero),
+    enteroGrande: (valor: number) => sql.typed(valor, OID.enteroGrande),
     arregloTexto: (valor: string[] | null) => sql.typed(valor, OID.arregloTexto),
   };
 }
@@ -169,6 +176,7 @@ type Consultar = <T>(operacion: (sql: postgres.Sql, p: Parametros) => Promise<T>
 export class AccesoPostgres implements AccesoDatos {
   readonly nombre = "postgres";
   readonly cache: CacheInterpretaciones;
+  readonly presupuesto: PresupuestoModelo;
   private sql: postgres.Sql;
   private p: Parametros;
   private readonly topeMs: number;
@@ -178,6 +186,7 @@ export class AccesoPostgres implements AccesoDatos {
     this.p = parametrosTipados(this.sql);
     this.topeMs = opciones.topeMs ?? TOPE_OPERACION_MS;
     this.cache = new CachePostgres((operacion) => this.consultar(operacion));
+    this.presupuesto = new PresupuestoPostgres((operacion) => this.consultar(operacion));
   }
 
   /** Toda consulta pasa por aquí: tope de reloj y, si vence, conexión nueva. */
@@ -268,5 +277,25 @@ class CachePostgres implements CacheInterpretaciones {
 
   async guardar(clave: string, entrada: EntradaCache): Promise<void> {
     await this.consultar((sql, p) => sql`select servicio.cache_guardar(${p.texto(clave)}, ${sql.json(entrada)})`);
+  }
+}
+
+class PresupuestoPostgres implements PresupuestoModelo {
+  constructor(private readonly consultar: Consultar) {}
+
+  async reservar(modelo: string): Promise<number | null> {
+    const [fila] = await this.consultar(
+      (sql, p) => sql<{ reserva: string | number | null }[]>`
+        select servicio.reservar_llamada_modelo(${p.texto(modelo)}) as reserva`,
+    );
+    // bigint llega como texto; los id de reserva caben de sobra en un número.
+    return fila?.reserva == null ? null : Number(fila.reserva);
+  }
+
+  async registrar(reserva: number, uso: UsoModelo | null): Promise<void> {
+    await this.consultar(
+      (sql, p) => sql`
+        select servicio.registrar_consumo_modelo(${p.enteroGrande(reserva)}, ${p.entero(uso?.tokensEntrada ?? null)}, ${p.entero(uso?.tokensSalida ?? null)})`,
+    );
   }
 }
