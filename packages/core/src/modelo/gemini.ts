@@ -256,8 +256,10 @@ export function extraerUso(cuerpo: unknown): UsoModelo | null {
   const entrada = numero("total_input_tokens", "input_tokens", "promptTokenCount", "prompt_token_count");
   const salida = numero("total_output_tokens", "output_tokens", "candidatesTokenCount", "candidates_token_count");
   if (entrada === null || salida === null) return null;
-  // El razonamiento se cobra como salida; algunas respuestas lo reportan aparte.
-  const razonamiento = numero("total_reasoning_tokens", "reasoning_tokens", "thoughtsTokenCount", "thoughts_token_count") ?? 0;
+  // El razonamiento se cobra como salida y se reporta aparte: en Interactions,
+  // total_output_tokens no lo incluye (total_tokens = entrada + salida + razonamiento).
+  const razonamiento =
+    numero("total_thought_tokens", "thought_tokens", "total_reasoning_tokens", "reasoning_tokens", "thoughtsTokenCount", "thoughts_token_count") ?? 0;
   return { tokensEntrada: entrada, tokensSalida: salida + razonamiento };
 }
 

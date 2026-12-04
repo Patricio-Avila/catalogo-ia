@@ -154,6 +154,10 @@ describe("AdaptadorGemini", () => {
 
 describe("extraerUso", () => {
   it("lee los tokens de la API de Interactions y suma el razonamiento a la salida", () => {
+    // Forma del ejemplo de la referencia de Interactions: total = 7 + 23 + 49.
+    expect(
+      extraerUso({ usage: { total_input_tokens: 7, total_output_tokens: 23, total_thought_tokens: 49, total_tokens: 79, total_cached_tokens: 0 } }),
+    ).toEqual({ tokensEntrada: 7, tokensSalida: 72 });
     expect(extraerUso({ usage: { total_input_tokens: 1800, total_output_tokens: 40, total_reasoning_tokens: 12 } })).toEqual({
       tokensEntrada: 1800,
       tokensSalida: 52,
