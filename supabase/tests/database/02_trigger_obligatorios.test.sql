@@ -9,29 +9,29 @@ select has_trigger('catalogo', 'producto', 'producto_verificar', 'existe el trig
 
 select throws_ok(
   $$ insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos)
-     values ('belleza', 'cuidado_facial', 'p', 'Marca A', 100, 'd', '{"contenido_ml": 50}') $$,
+     values ('belleza', 'cuidado_facial', 'p', 'Nivea', 100, 'd', '{"contenido_ml": 50}') $$,
   '23514', null, 'rechaza un producto sin atributos de contexto');
 
 select throws_matching(
   $$ insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos)
-     values ('belleza', 'cuidado_facial', 'p', 'Marca A', 100, 'd', '{"uso_previsto": "hidratar", "zona_aplicacion": "rostro", "apto_consumo": false}') $$,
+     values ('belleza', 'cuidado_facial', 'p', 'Nivea', 100, 'd', '{"uso_previsto": "hidratar", "zona_aplicacion": "rostro", "apto_consumo": false}') $$,
   'obligatorios.*clase_riesgo', 'el mensaje nombra el atributo que falta');
 
 select lives_ok(
   $$ insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos)
-     values ('belleza', 'cuidado_facial', 'p', 'Marca A', 100, 'd',
+     values ('belleza', 'cuidado_facial', 'p', 'Nivea', 100, 'd',
              '{"uso_previsto": "hidratar", "zona_aplicacion": "rostro", "clase_riesgo": "ninguno", "apto_consumo": false}') $$,
   'acepta un producto con todo el contexto y sin técnicos');
 
 select throws_matching(
   $$ insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos)
-     values ('belleza', 'cuidado_facial', 'p', 'Marca A', 100, 'd',
+     values ('belleza', 'cuidado_facial', 'p', 'Nivea', 100, 'd',
              '{"uso_previsto": 7, "zona_aplicacion": "rostro", "clase_riesgo": "ninguno", "apto_consumo": false}') $$,
   'tipo distinto.*uso_previsto', 'rechaza un atributo con tipo distinto al declarado');
 
 select throws_matching(
   $$ insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos)
-     values ('belleza', 'cuidado_facial', 'p', 'Marca A', 100, 'd',
+     values ('belleza', 'cuidado_facial', 'p', 'Nivea', 100, 'd',
              '{"uso_previsto": "hidratar", "zona_aplicacion": "rostro", "clase_riesgo": "ninguno", "apto_consumo": false, "spf": "cincuenta"}') $$,
   'tipo distinto.*spf', 'también en los técnicos declarados');
 
@@ -41,7 +41,7 @@ select throws_ok(
 
 select throws_ok(
   $$ insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos)
-     values ('belleza', 'ropa', 'p', 'Marca A', 100, 'd', '{}') $$,
+     values ('belleza', 'ropa', 'p', 'Nivea', 100, 'd', '{}') $$,
   '23503', null, 'una categoría inexistente viola la llave foránea');
 
 -- Integridad del catálogo cargado: cobertura 100 % de obligatorios por integridad, no por azar

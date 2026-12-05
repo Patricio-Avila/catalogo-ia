@@ -125,6 +125,12 @@ Del 2026-10-31 (ADR-0005, sustituye la vertical de ferretería del ADR-0004):
 - Modo asistido ("¿Necesitas ayuda? Cuéntame qué buscas"): el modelo extrae intención, contexto del usuario, filtros propuestos y preguntas con opciones del diccionario; las alertas (uso distinto, riesgo, sin dato, no está en el catálogo, requiere receta) las calcula la base tomando el contexto del usuario como referencia virtual. No diagnostica fallas ni da indicaciones de uso o dosis.
 - Construcción por fases: A (núcleo para la materia), B (comparación por nombre y modo asistido), C (comparación por foto). Cada fase se cierra completa antes de abrir la siguiente.
 
+Del 2026-12-04 (ADR-0008, cambia la regla de nombres de §7.4):
+
+- Belleza lleva marca y línea reales de Open Beauty Facts (88 plantillas curadas, 50 marcas; ODbL, ver `LICENCIA_OBF.md`), con presentación, precio y atributos simulados. Farmacia conserva el nombre genérico y lleva laboratorios ficticios; nunca marcas reales. Llantas no cambia.
+- Marca y nombre se eligen sin `random()`: atributos, precios, ids y verdad del generador no dependen de los nombres.
+- Belleza y farmacia muestran un aviso de catálogo simulado; el de belleza da la atribución ODbL (migración 0012).
+
 ## 5. Decisiones abiertas
 
 | Id | Decisión | Cómo se cierra |
@@ -258,13 +264,15 @@ Al 2026-11-28: diez migraciones. La 0009 (2026-11-22) sube el `statement_timeout
 
 Al 2026-12-03: once migraciones. La 0011 agrega el tope de gasto del modelo en `servicio` (`precio_modelo`, `tope_modelo`, `consumo_modelo`, `reservar_llamada_modelo`, `registrar_consumo_modelo`): 100 MXN al mes y 10 % al día, reserva del peor caso, falla cerrada (ADR-0003); `08_tope_modelo` lo prueba.
 
+Al 2026-12-04: doce migraciones. La 0012 pone el aviso de catálogo simulado en belleza y farmacia (ADR-0008); `03_diccionario` verifica los avisos y que belleza y farmacia no usen "Marca A" a "Marca H".
+
 ### 7.3 Lo que el documento 2 debe producir
 
 Diagrama entidad-relación formal; DDL comentado; generador con su tabla de verdad; diccionario; comparación medida híbrido vs EAV vs tabla ancha en esquemas separados (`eav`, `ancha`) con funciones de la misma firma, midiendo tamaño con `pg_total_relation_size`, p50 y p95 con 1 a 5 filtros, con y sin `incluir_sin_dato`, planes con `EXPLAIN (ANALYZE, BUFFERS)` y estadísticas extendidas en EAV; elección de la clase de operadores GIN; matriz de trazabilidad hallazgo → requisito → módulo → entidad → prueba. Las mediciones se hacen en Supabase local con el hardware documentado (ADR-0001).
 
 ### 7.4 Catálogo de tres verticales (ADR-0004 y ADR-0005)
 
-Reemplaza al generador del prototipo. Del orden de 10⁵ productos repartidos en tres verticales con dos categorías cada una; los nombres son sintéticos y se arman por plantilla (tipo + atributo distintivo + presentación), sin marcas reales; `marca` es `Marca A` a `Marca H`. Las coberturas son metas iniciales dentro del rango 40 a 100 % del objetivo 2; se fijan en `seed.sql` y el diccionario debe reproducirlas (RF-08). Los atributos de contexto son obligatorios en todas las categorías (cobertura 100 % por trigger).
+Reemplaza al generador del prototipo. Del orden de 10⁵ productos repartidos en tres verticales con dos categorías cada una; los nombres se arman por plantilla (tipo + atributo distintivo + presentación). Desde ADR-0008, en belleza el nombre empieza con marca y línea reales de Open Beauty Facts; en farmacia la marca es un laboratorio ficticio; en llantas sigue siendo `Marca A` a `Marca H`. Las coberturas son metas iniciales dentro del rango 40 a 100 % del objetivo 2; se fijan en `seed.sql` y el diccionario debe reproducirlas (RF-08). Los atributos de contexto son obligatorios en todas las categorías (cobertura 100 % por trigger).
 
 | Vertical | Categorías | Atributos de contexto (obligatorios; `define_uso` / `define_riesgo`) | Atributos técnicos en `atributos` (tipo, cobertura meta) |
 |---|---|---|---|
@@ -407,7 +415,7 @@ eval/                     consultas, comparaciones, escenarios, imágenes, refer
 docs/
   adr/                    decisiones (0001 base, 0002 middleware, 0003 modelo, 0004 cliente y hosting,
                           0005 comparación, contexto y asistente, 0006 cliente sin framework,
-                          0007 cambios respecto al documento 1)
+                          0007 cambios respecto al documento 1, 0008 marcas reales en belleza)
   marco_teorico.md        fuentes y conceptos
   inversion.md            efectivo, variable por uso y horas
   plan_de_trabajo.md      calendario de seis semanas, frentes y criterios de terminado

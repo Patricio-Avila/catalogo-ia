@@ -49,7 +49,18 @@ select is((select maximo::int from catalogo.diccionario_atributos where dominio 
 
 -- Columnas fijas como entradas
 select is((select count(*) from catalogo.diccionario_atributos where atributo in ('precio', 'marca')), 12::bigint, 'precio y marca en las seis categorías');
-select is((select valores from catalogo.diccionario_atributos where dominio = 'farmacia' and categoria = 'medicamentos' and atributo = 'marca'), array['Marca A', 'Marca B', 'Marca C', 'Marca D', 'Marca E', 'Marca F', 'Marca G', 'Marca H'], 'marcas A a H');
+select is((select valores from catalogo.diccionario_atributos where dominio = 'farmacia' and categoria = 'medicamentos' and atributo = 'marca'), array['Farmacéutica Cerro Alto', 'Farmacéutica Llano Grande', 'Farmacéutica Valle Sereno', 'Laboratorios Bahía Clara', 'Laboratorios Cumbre Azul', 'Laboratorios Monte Albar', 'Laboratorios Río Nazas', 'Laboratorios Sierra Fría'], 'farmacia: ocho laboratorios ficticios');
+
+-- Nombres (ADR-0008): belleza y farmacia sin marcas sintéticas; en belleza el nombre
+-- empieza con la marca real, y llantas conserva "Marca A" a "Marca H".
+select is((select count(*) from catalogo.producto where dominio in ('belleza', 'farmacia') and marca ~ '^Marca [A-H]$'), 0::bigint,
+  'belleza y farmacia no usan "Marca A" a "Marca H"');
+select is((select count(*) from catalogo.producto where dominio = 'belleza' and nombre not like marca || ' %'), 0::bigint,
+  'cada nombre de belleza empieza con su marca');
+select cmp_ok((select count(distinct marca) from catalogo.producto where dominio = 'belleza'), '>=', 40::bigint,
+  'belleza tiene al menos 40 marcas reales');
+select is((select count(*) from catalogo.producto where dominio = 'llantas' and marca !~ '^Marca [A-H]$'), 0::bigint,
+  'llantas no cambia');
 
 -- Versión por vertical
 select isnt((select version_diccionario from catalogo.vertical where dominio = 'belleza'), '0', 'la vertical tiene versión tras el refresco');
@@ -79,6 +90,10 @@ select is(catalogo.obtener_diccionario('juguetes'), null, 'vertical inexistente 
 select is(jsonb_array_length(catalogo.obtener_verticales()), 3, 'tres verticales');
 select is(catalogo.obtener_verticales() -> 0 ->> 'dominio', 'farmacia', 'farmacia primero');
 select isnt(catalogo.obtener_verticales() -> 0 ->> 'aviso', null, 'farmacia lleva aviso');
+select ok((select aviso from catalogo.vertical where dominio = 'farmacia') like '%laboratorios, precios y presentaciones son ficticios%',
+  'el aviso de farmacia dice que el catálogo es simulado (migración 0012)');
+select ok((select aviso from catalogo.vertical where dominio = 'belleza') like '%Open Beauty Facts (licencia ODbL)%',
+  'el aviso de belleza atribuye la fuente de las marcas (ODbL)');
 
 -- G5: ningún aviso usa vocabulario prohibido (migración 0010). Mismo patrón que
 -- PATRON en packages/core/src/vocabulario.ts, sobre el texto sin acentos y con los

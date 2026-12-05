@@ -30,7 +30,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_facial",
     nombre: "Crema facial hidratante 50 ml",
-    marca: "Marca A",
+    marca: "Nivea",
     precio: 289,
     descripcion: "Crema facial hidratante 50 ml. contenido ml: 50 ml; fragancia: sin perfume; tipo piel: sensible; vegano: sí; sin parabenos: sí. Uso previsto: hidratar.",
     atributos: {
@@ -51,7 +51,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_facial",
     nombre: "Gel hidratante de uso diario 100 ml",
-    marca: "Marca B",
+    marca: "Neutrogena",
     precio: 245,
     descripcion: "Gel hidratante de uso diario 100 ml. acabado: mate; contenido ml: 100 ml; fragancia: sin perfume; tipo piel: sensible. Uso previsto: hidratar.",
     atributos: {
@@ -71,7 +71,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_facial",
     nombre: "Crema ligera con ácido hialurónico 50 ml",
-    marca: "Marca C",
+    marca: "L'Oréal Paris",
     precio: 270,
     descripcion: "Crema ligera con ácido hialurónico 50 ml. contenido ml: 50 ml; fragancia: sin perfume; sin parabenos: sí. Uso previsto: hidratar.",
     // Sin dato en tipo_piel y vegano para ejercitar RF-05 y RF-06
@@ -90,7 +90,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_facial",
     nombre: "Emulsión calmante facial 30 ml",
-    marca: "Marca D",
+    marca: "Avène",
     precio: 260,
     descripcion: "Emulsión calmante facial 30 ml. contenido ml: 30 ml; tipo piel: sensible; acabado: luminoso. Uso previsto: hidratar.",
     // Sin dato en fragancia para ejercitar faltantes cuando se filtra por fragancia
@@ -110,7 +110,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_facial",
     nombre: "Sérum nutritivo para rostro 30 ml",
-    marca: "Marca A",
+    marca: "Nivea",
     precio: 420,
     descripcion: "Sérum nutritivo para rostro 30 ml. contenido ml: 30 ml; fragancia: sin perfume; tipo piel: sensible; acabado: luminoso.",
     atributos: {
@@ -131,7 +131,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_facial",
     nombre: "Protector solar FPS 50 para piel sensible 50 ml",
-    marca: "Marca E",
+    marca: "La Roche-Posay",
     precio: 310,
     descripcion: "Protector solar FPS 50 para piel sensible 50 ml. acabado: mate; contenido ml: 50 ml; fragancia: sin perfume; spf: 50; tipo piel: sensible; vegano: sí.",
     atributos: {
@@ -153,7 +153,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_facial",
     nombre: "Protector solar FPS 30 mineral 100 ml",
-    marca: "Marca B",
+    marca: "Neutrogena",
     precio: 280,
     descripcion: "Protector solar FPS 30 mineral 100 ml. contenido ml: 100 ml; fragancia: neutra; spf: 30; vegano: sí.",
     // Sin dato en tipo_piel
@@ -173,7 +173,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_facial",
     nombre: "Fluido solar facial FPS 50 50 ml",
-    marca: "Marca F",
+    marca: "ISDIN",
     precio: 350,
     descripcion: "Fluido solar facial FPS 50 50 ml. acabado: natural; contenido ml: 50 ml; spf: 50; tipo piel: mixta.",
     // Sin dato en vegano
@@ -194,7 +194,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_facial",
     nombre: "Gel limpiador espumoso piel grasa 150 ml",
-    marca: "Marca C",
+    marca: "CeraVe",
     precio: 195,
     descripcion: "Gel limpiador espumoso piel grasa 150 ml. acabado: mate; contenido ml: 150 ml; fragancia: cítrica; tipo piel: grasa; sin parabenos: sí.",
     atributos: {
@@ -215,7 +215,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_facial",
     nombre: "Tónico suave contorno e hidratación 200 ml",
-    marca: "Marca G",
+    marca: "Yves Rocher",
     precio: 210,
     descripcion: "Tónico suave contorno e hidratación 200 ml. contenido ml: 200 ml; fragancia: floral; tipo piel: seca.",
     atributos: {
@@ -238,7 +238,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_corporal",
     nombre: "Loción corporal humectante sin perfume 400 ml",
-    marca: "Marca A",
+    marca: "Nivea",
     precio: 230,
     descripcion: "Loción corporal humectante sin perfume 400 ml. contenido ml: 400 ml; fragancia: sin perfume; tipo piel: sensible; vegano: sí; sin parabenos: sí.",
     atributos: {
@@ -259,7 +259,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_corporal",
     nombre: "Crema corporal nutritiva piel seca 250 ml",
-    marca: "Marca D",
+    marca: "Dove",
     precio: 185,
     descripcion: "Crema corporal nutritiva piel seca 250 ml. acabado: luminoso; contenido ml: 250 ml; fragancia: floral; tipo piel: seca.",
     atributos: {
@@ -279,7 +279,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_corporal",
     nombre: "Exfoliante corporal cítrico 200 ml",
-    marca: "Marca E",
+    marca: "Tree Hut",
     precio: 265,
     descripcion: "Exfoliante corporal cítrico 200 ml. contenido ml: 200 ml; fragancia: cítrica; tipo piel: normal; vegano: sí.",
     atributos: {
@@ -299,7 +299,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_corporal",
     nombre: "Aceite corporal neutro 100 ml",
-    marca: "Marca H",
+    marca: "SheaMoisture",
     precio: 295,
     descripcion: "Aceite corporal neutro 100 ml. acabado: luminoso; contenido ml: 100 ml; fragancia: neutra. Uso previsto: hidratar.",
     // Sin dato en tipo_piel y sin_parabenos
@@ -318,7 +318,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "belleza",
     categoria: "cuidado_corporal",
     nombre: "Jabón líquido neutro 500 ml",
-    marca: "Marca B",
+    marca: "Dove",
     precio: 140,
     descripcion: "Jabón líquido neutro 500 ml. contenido ml: 500 ml; fragancia: sin perfume; sin parabenos: sí.",
     atributos: {
@@ -341,7 +341,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "medicamentos",
     nombre: "Paracetamol 500 mg tableta, 20 piezas",
-    marca: "Marca A",
+    marca: "Laboratorios Cumbre Azul",
     precio: 65,
     descripcion: "Paracetamol 500 mg tableta, 20 piezas. concentracion mg: 500 mg; forma farmaceutica: tableta; piezas: 20; sustancia activa: paracetamol; via administracion: oral.",
     atributos: {
@@ -362,7 +362,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "medicamentos",
     nombre: "Paracetamol 500 mg tableta, 10 piezas",
-    marca: "Marca B",
+    marca: "Farmacéutica Valle Sereno",
     precio: 45,
     descripcion: "Paracetamol 500 mg tableta, 10 piezas. concentracion mg: 500 mg; forma farmaceutica: tableta; piezas: 10; sustancia activa: paracetamol.",
     // Sin dato en sin_azucar y via_administracion
@@ -382,7 +382,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "medicamentos",
     nombre: "Paracetamol 650 mg tableta, 24 piezas",
-    marca: "Marca C",
+    marca: "Laboratorios Río Nazas",
     precio: 95,
     descripcion: "Paracetamol 650 mg tableta, 24 piezas. concentracion mg: 650 mg; forma farmaceutica: tableta; piezas: 24; sustancia activa: paracetamol; via administracion: oral.",
     atributos: {
@@ -402,7 +402,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "medicamentos",
     nombre: "Paracetamol 100 mg jarabe",
-    marca: "Marca D",
+    marca: "Laboratorios Sierra Fría",
     precio: 110,
     descripcion: "Paracetamol 100 mg jarabe. concentracion mg: 100 mg; forma farmaceutica: jarabe; sin azucar: sí; sustancia activa: paracetamol; via administracion: oral.",
     atributos: {
@@ -422,7 +422,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "medicamentos",
     nombre: "Ibuprofeno 400 mg cápsula, 12 piezas",
-    marca: "Marca A",
+    marca: "Laboratorios Cumbre Azul",
     precio: 88,
     descripcion: "Ibuprofeno 400 mg cápsula, 12 piezas. concentracion mg: 400 mg; forma farmaceutica: cápsula; piezas: 12; sustancia activa: ibuprofeno; via administracion: oral.",
     atributos: {
@@ -443,7 +443,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "medicamentos",
     nombre: "Ibuprofeno 200 mg suspensión",
-    marca: "Marca E",
+    marca: "Farmacéutica Cerro Alto",
     precio: 125,
     descripcion: "Ibuprofeno 200 mg suspensión. concentracion mg: 200 mg; forma farmaceutica: suspensión; sustancia activa: ibuprofeno; via administracion: oral.",
     // Sin dato en sin_azucar y piezas
@@ -463,7 +463,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "medicamentos",
     nombre: "Loratadina 10 mg tableta, 10 piezas",
-    marca: "Marca F",
+    marca: "Laboratorios Bahía Clara",
     precio: 55,
     descripcion: "Loratadina 10 mg tableta, 10 piezas. concentracion mg: 10 mg; forma farmaceutica: tableta; piezas: 10; sustancia activa: loratadina; via administracion: oral.",
     atributos: {
@@ -483,7 +483,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "medicamentos",
     nombre: "Loratadina 100 mg jarabe",
-    marca: "Marca B",
+    marca: "Farmacéutica Valle Sereno",
     precio: 135,
     descripcion: "Loratadina 100 mg jarabe. concentracion mg: 100 mg; forma farmaceutica: jarabe; sustancia activa: loratadina; via administracion: oral.",
     // Sin dato en sin_azucar para ejercitar faltantes en "jarabe sin azucar"
@@ -503,7 +503,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "medicamentos",
     nombre: "Omeprazol 20 mg cápsula, 30 piezas",
-    marca: "Marca G",
+    marca: "Laboratorios Monte Albar",
     precio: 145,
     descripcion: "Omeprazol 20 mg cápsula, 30 piezas. concentracion mg: 20 mg; forma farmaceutica: cápsula; piezas: 30; sustancia activa: omeprazol; via administracion: oral.",
     atributos: {
@@ -524,7 +524,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "medicamentos",
     nombre: "Ibuprofeno 800 mg tableta, 20 piezas",
-    marca: "Marca H",
+    marca: "Farmacéutica Llano Grande",
     precio: 190,
     descripcion: "Ibuprofeno 800 mg tableta, 20 piezas. concentracion mg: 800 mg; forma farmaceutica: tableta; piezas: 20; sustancia activa: ibuprofeno. Riesgo: uso bajo supervisión.",
     atributos: {
@@ -548,7 +548,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "suplementos",
     nombre: "Vitamina C 500 mg tableta, 30 piezas",
-    marca: "Marca A",
+    marca: "Laboratorios Cumbre Azul",
     precio: 120,
     descripcion: "Vitamina C 500 mg tableta, 30 piezas. concentracion mg: 500 mg; forma farmaceutica: tableta; piezas: 30; sin azucar: sí; sustancia activa: vitamina c.",
     atributos: {
@@ -569,7 +569,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "suplementos",
     nombre: "Vitamina C 1000 mg sobre, 10 piezas",
-    marca: "Marca C",
+    marca: "Laboratorios Río Nazas",
     precio: 160,
     descripcion: "Vitamina C 1000 mg sobre, 10 piezas. concentracion mg: 1000 mg; forma farmaceutica: sobre; piezas: 10; sin azucar: sí; sustancia activa: vitamina c.",
     atributos: {
@@ -590,7 +590,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "suplementos",
     nombre: "Vitamina C 250 mg jarabe",
-    marca: "Marca D",
+    marca: "Laboratorios Sierra Fría",
     precio: 150,
     descripcion: "Vitamina C 250 mg jarabe. concentracion mg: 250 mg; forma farmaceutica: jarabe; sin azucar: sí; sustancia activa: vitamina c.",
     atributos: {
@@ -610,7 +610,7 @@ export const PRODUCTOS_PRUEBA: ProductoCatalogo[] = [
     dominio: "farmacia",
     categoria: "suplementos",
     nombre: "Vitamina C 500 mg cápsula, 60 piezas",
-    marca: "Marca E",
+    marca: "Farmacéutica Cerro Alto",
     precio: 210,
     descripcion: "Vitamina C 500 mg cápsula, 60 piezas. concentracion mg: 500 mg; forma farmaceutica: cápsula; piezas: 60; sustancia activa: vitamina c.",
     // Sin dato en sin_azucar

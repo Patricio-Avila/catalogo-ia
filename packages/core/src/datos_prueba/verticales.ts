@@ -1,6 +1,7 @@
 // Configuración de verticales de prueba: espejo de lo que inserta la migración
 // 20261102160200_atributo_meta_y_trigger.sql en catalogo.vertical y catalogo.categoria,
-// con el aviso de farmacia que fija 20261128120000_ficha_producto_y_aviso.sql.
+// con los avisos que fijan 20261128120000_ficha_producto_y_aviso.sql y
+// 20261204120000_aviso_catalogo_simulado.sql.
 
 import type { Vertical } from "../contrato/diccionario";
 
@@ -10,7 +11,7 @@ export const VERTICALES_PRUEBA: Vertical[] = [
     nombre: "Farmacia",
     texto_ayuda: "Busca por sustancia, concentración, forma farmacéutica, presentación o precio.",
     aviso:
-      "Este catálogo solo permite buscar productos. No recomienda productos, no sugiere cambios entre ellos ni da indicaciones de uso. Consulta a un profesional de la salud.",
+      "Este catálogo solo permite buscar productos. No recomienda productos, no sugiere cambios entre ellos ni da indicaciones de uso. Consulta a un profesional de la salud. Catálogo simulado: laboratorios, precios y presentaciones son ficticios.",
     atributos_destacados: ["sustancia_activa", "concentracion_mg", "forma_farmaceutica", "piezas"],
     version_diccionario: "prueba-1",
     categorias: [
@@ -34,7 +35,8 @@ export const VERTICALES_PRUEBA: Vertical[] = [
     dominio: "belleza",
     nombre: "Belleza y cuidado de la piel",
     texto_ayuda: "Busca por tipo de piel, fragancia, contenido, SPF o precio.",
-    aviso: null,
+    aviso:
+      "Catálogo simulado con fines académicos. Las marcas y líneas son reales y provienen de Open Beauty Facts (licencia ODbL); presentación, precio y atributos son ficticios y no describen productos que esas marcas vendan.",
     atributos_destacados: ["tipo_piel", "fragancia", "contenido_ml", "spf"],
     version_diccionario: "prueba-1",
     categorias: [

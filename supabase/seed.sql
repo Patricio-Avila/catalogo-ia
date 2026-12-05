@@ -10,8 +10,13 @@
 --     menciona los técnicos presentes, con probabilidad 0.3 uno de los borrados y
 --     con probabilidad 0.5 el contexto. El sistema debe funcionar aunque la calle.
 --   - Pares trampa: tres por vertical, mismos técnicos, distinto uso o riesgo.
---   - Nombres sintéticos; marcas "Marca A" a "Marca H"; en farmacia solo
---     sustancias genéricas y usos amplios, nunca indicaciones clínicas.
+--   - Nombres (ADR-0008): en belleza, marca y línea reales tomadas de Open Beauty
+--     Facts (ODbL, ver LICENCIA_OBF.md) con presentación y atributos simulados; en
+--     farmacia, nombre genérico de la sustancia y laboratorio ficticio, solo
+--     sustancias genéricas y usos amplios, nunca indicaciones clínicas; en llantas,
+--     "Marca A" a "Marca H" (la vertical no se muestra en la demo).
+--   - Marca y nombre se eligen sin llamar a random(): así la secuencia de la semilla,
+--     y con ella atributos, precios y coberturas, no depende de los nombres.
 -- Del orden de 10^5 productos: 16,667 por categoría, seis categorías.
 
 select setseed(0.42);
@@ -87,6 +92,139 @@ end
 $$;
 
 -- ---------------------------------------------------------------------------
+-- Nombres (ADR-0008)
+-- ---------------------------------------------------------------------------
+
+-- Belleza: marca y línea reales por tipo de producto. Lista curada a mano a partir de
+-- eval/candidatos_obf.ts; cada fila conserva el código de barras de su ficha.
+-- Datos derivados de Open Beauty Facts (https://world.openbeautyfacts.org), bajo
+-- Open Database License (ODbL) v1.0; ver LICENCIA_OBF.md. Cuando la ficha nombra al
+-- fabricante (L'Oréal, Colgate-Palmolive, Johnson & Johnson) aquí va la marca
+-- comercial. Presentación, precio y atributos de cada producto son simulados.
+-- Inicio del bloque bajo ODbL ------------------------------------------------
+create temp table plantilla_belleza (
+  tipo       text not null,
+  n          integer not null,
+  total      integer not null,
+  marca      text not null,
+  linea      text,
+  codigo_obf text not null,
+  primary key (tipo, n)
+);
+
+insert into plantilla_belleza (tipo, n, total, marca, linea, codigo_obf) values
+  ('crema', 1, 12, 'Eucerin', 'Anti-Pigment', '4005900559517'),
+  ('crema', 2, 12, 'Pond''s', 'Bio-Hydratante', '7501056330347'),
+  ('crema', 3, 12, 'CeraVe', null, '3337875597388'),
+  ('crema', 4, 12, 'Nivea', null, '40067131'),
+  ('crema', 5, 12, 'Nivea', 'Q10 Power', '4005900546272'),
+  ('crema', 6, 12, 'Olay', 'Regenerist', '0075609199202'),
+  ('crema', 7, 12, 'Cetaphil', null, '0302993917465'),
+  ('crema', 8, 12, 'RoC', 'Hydrate + Plump', '0840103213248'),
+  ('crema', 9, 12, 'Bella Aurora', 'Vitamin inFusion', '8413400006688'),
+  ('crema', 10, 12, 'Cicatricure', 'Gold Lift', '7798140259381'),
+  ('crema', 11, 12, 'Vanicream', null, '0345334300014'),
+  ('crema', 12, 12, 'Yanbal', null, '00012114'),
+  ('sérum', 1, 5, 'Nivea', 'Cellular', '4006000017396'),
+  ('sérum', 2, 5, 'Nivea', 'Luminous 630', '4006000273839'),
+  ('sérum', 3, 5, 'L''Oréal Paris', 'Hidra Hialurónico', '3600524030872'),
+  ('sérum', 4, 5, 'Good Molecules', 'Hyaluronic Acid', '0810019610462'),
+  ('sérum', 5, 5, 'Beauty of Joseon', 'Revive', '8809738316146'),
+  ('gel limpiador', 1, 11, 'Neutrogena', 'Purified Skin', '7891010245214'),
+  ('gel limpiador', 2, 11, 'CeraVe', 'Blemish Control', '3337875784054'),
+  ('gel limpiador', 3, 11, 'CeraVe', 'Hydrating', '3606000534872'),
+  ('gel limpiador', 4, 11, 'CeraVe', 'Foaming', '3606000537750'),
+  ('gel limpiador', 5, 11, 'Clarins', 'Gentle Foaming', '3380810205190'),
+  ('gel limpiador', 6, 11, 'Garnier', 'Pure Active', '3600542488075'),
+  ('gel limpiador', 7, 11, 'Nivea', null, '4005808189687'),
+  ('gel limpiador', 8, 11, 'Avène', 'Tolerance', '3282770393569'),
+  ('gel limpiador', 9, 11, 'La Roche-Posay', 'Toleriane', '3337875545822'),
+  ('gel limpiador', 10, 11, 'Cetaphil', 'Gentle Skin', '0302993912200'),
+  ('gel limpiador', 11, 11, 'Clinique', 'All About Clean', '0020714015459'),
+  ('tónico', 1, 5, 'Yves Rocher', 'Pure Camomille', '3660005678795'),
+  ('tónico', 2, 5, 'Thayers', 'Hydrating Milky', '0041507051706'),
+  ('tónico', 3, 5, 'BYOMA', 'Hydrating Milky', '5060489796189'),
+  ('tónico', 4, 5, 'Garnier', 'SkinActive', '7509552455557'),
+  ('tónico', 5, 5, 'Pond''s', null, '8437014661323'),
+  ('protector solar', 1, 13, 'Nivea', 'Sun', '4005808944743'),
+  ('protector solar', 2, 13, 'La Roche-Posay', 'Anthelios', '3337875917407'),
+  ('protector solar', 3, 13, 'ISDIN', null, '8470001549990'),
+  ('protector solar', 4, 13, 'Cicatricure', 'Protect', '0650240068669'),
+  ('protector solar', 5, 13, 'Neutrogena', 'Ultra Sheer', '0086800078487'),
+  ('protector solar', 6, 13, 'Neutrogena', 'Sun Fresh', '7891010591038'),
+  ('protector solar', 7, 13, 'CeraVe', 'Invisible Mineral', '3606000642669'),
+  ('protector solar', 8, 13, 'Cetaphil', 'Sun', '0302994145003'),
+  ('protector solar', 9, 13, 'Hawaiian Tropic', null, '0075486091125'),
+  ('protector solar', 10, 13, 'Banana Boat', 'UltraSport', '0079656044966'),
+  ('protector solar', 11, 13, 'Garnier', 'Ambre Solaire', '3600542452618'),
+  ('protector solar', 12, 13, 'Aveeno', 'Continuous Protection', '77275271'),
+  ('protector solar', 13, 13, 'Coppertone', 'Sport', '0041100005069'),
+  ('loción', 1, 11, 'Nivea', null, '4006000034027'),
+  ('loción', 2, 11, 'Nivea', 'Natural Glow', '4005808427048'),
+  ('loción', 3, 11, 'Dove', null, '8711600369283'),
+  ('loción', 4, 11, 'Olay', 'Firming', '0075609201073'),
+  ('loción', 5, 11, 'Johnson''s', 'Baby', '0381371180707'),
+  ('loción', 6, 11, 'Palmer''s', 'Cocoa Butter Formula', '0010181048821'),
+  ('loción', 7, 11, 'CeraVe', null, '3606000620865'),
+  ('loción', 8, 11, 'Aveeno', 'Daily Moisturizing', '0381370038443'),
+  ('loción', 9, 11, 'Eucerin', 'Intensive Repair', '0072140043285'),
+  ('loción', 10, 11, 'Vaseline', 'Intensive Care', '8901030971921'),
+  ('loción', 11, 11, 'Bath & Body Works', 'Ocean', '0667556681697'),
+  ('aceite', 1, 3, 'SheaMoisture', 'Virgin Coconut', '0764302028215'),
+  ('aceite', 2, 3, 'SheaMoisture', 'Coconut & Hibiscus', '0764302290063'),
+  ('aceite', 3, 3, 'Osea', 'Undaria Algae', '0615037000338'),
+  ('exfoliante', 1, 4, 'Tree Hut', 'Shea Sugar', '0075371780431'),
+  ('exfoliante', 2, 4, 'Dr Teal''s', null, '0810021206639'),
+  ('exfoliante', 3, 4, 'Caress', 'Shea Butter & Brown Sugar', '0810170040085'),
+  ('exfoliante', 4, 4, 'Murano', null, '7501026011511'),
+  ('crema corporal', 1, 13, 'Nivea', 'Creme', '4005800137662'),
+  ('crema corporal', 2, 13, 'Nivea', 'Milk Nutritiva', '7501054504535'),
+  ('crema corporal', 3, 13, 'Nivea', 'Soft', '4006000111827'),
+  ('crema corporal', 4, 13, 'Dove', 'Nourishing Secrets', '7506306211285'),
+  ('crema corporal', 5, 13, 'Dove', 'Nourishing Body Care', '7501056346195'),
+  ('crema corporal', 6, 13, 'Lubriderm', 'Humectación Diaria', '7702031244509'),
+  ('crema corporal', 7, 13, 'St. Ives', null, '0077043102336'),
+  ('crema corporal', 8, 13, 'CeraVe', null, '3337875849326'),
+  ('crema corporal', 9, 13, 'Garnier', 'Body Superfood', '3600542469951'),
+  ('crema corporal', 10, 13, 'Bath & Body Works', 'Pink Cashmere', '0667659320615'),
+  ('crema corporal', 11, 13, 'Burt''s Bees', 'Almond & Milk', '0792850259997'),
+  ('crema corporal', 12, 13, 'Avon', 'Care', '7909189193080'),
+  ('crema corporal', 13, 13, 'Teatrical', null, '0650240013881'),
+  ('jabón', 1, 11, 'Dove', null, '7891150019560'),
+  ('jabón', 2, 11, 'Palmolive', null, '7509546687810'),
+  ('jabón', 3, 11, 'Protex', null, '7702010420320'),
+  ('jabón', 4, 11, 'Old Spice', 'Deep Sea', '0030772011669'),
+  ('jabón', 5, 11, 'Avène', null, '3282770398021'),
+  ('jabón', 6, 11, 'Instituto Español', 'Urea', '8411047108611'),
+  ('jabón', 7, 11, 'Zest', 'Aqua', '0816559010205'),
+  ('jabón', 8, 11, 'Dial', null, '0017000121581'),
+  ('jabón', 9, 11, 'Johnson''s', 'Baby', '7501022150221'),
+  ('jabón', 10, 11, 'Olay', null, '0030772182260'),
+  ('jabón', 11, 11, 'Yves Rocher', null, '3660005170244');
+-- Fin del bloque bajo ODbL ---------------------------------------------------
+
+-- Plantilla del producto g de un tipo: elección determinista, sin random(). El factor
+-- primo reparte los g consecutivos entre todas las plantillas del tipo.
+create function pg_temp.marca_belleza(p_tipo text, p_g integer) returns text
+language sql stable as $$
+  select marca from plantilla_belleza where tipo = p_tipo and n = 1 + (p_g * 7919) % total;
+$$;
+
+create function pg_temp.marca_linea_belleza(p_tipo text, p_g integer) returns text
+language sql stable as $$
+  select marca || coalesce(' ' || linea, '') from plantilla_belleza where tipo = p_tipo and n = 1 + (p_g * 7919) % total;
+$$;
+
+-- Farmacia: laboratorios ficticios. Cualquier coincidencia con una empresa real es
+-- accidental. Mismo reparto que tenían "Marca A" a "Marca H" (g mod 8).
+create function pg_temp.laboratorio(p_g integer) returns text
+language sql immutable as $$
+  select (array['Laboratorios Cumbre Azul', 'Farmacéutica Valle Sereno', 'Laboratorios Río Nazas',
+                'Laboratorios Sierra Fría', 'Farmacéutica Cerro Alto', 'Laboratorios Bahía Clara',
+                'Laboratorios Monte Albar', 'Farmacéutica Llano Grande'])[1 + p_g % 8];
+$$;
+
+-- ---------------------------------------------------------------------------
 -- Generación en una tabla temporal: primero la verdad completa, luego la cobertura
 -- ---------------------------------------------------------------------------
 
@@ -107,7 +245,7 @@ insert into gen (dominio, categoria, nombre, marca, precio, completos)
 select 'farmacia', 'medicamentos',
   initcap(b.sustancia) || ' ' || b.conc || ' mg ' || b.forma
     || case when b.forma in ('jarabe', 'suspensión', 'gel') then '' else ', ' || b.piezas || ' piezas' end,
-  'Marca ' || chr(65 + (b.g % 8)),
+  pg_temp.laboratorio(b.g),
   round((30 + random() * 570)::numeric, 2),
   jsonb_build_object(
     'uso_previsto', 'alivio sintomático',
@@ -135,7 +273,7 @@ from (
 insert into gen (dominio, categoria, nombre, marca, precio, completos)
 select 'farmacia', 'suplementos',
   initcap(b.sustancia) || ' ' || b.conc || ' mg ' || b.forma || ', ' || b.piezas || ' piezas',
-  'Marca ' || chr(65 + (b.g % 8)),
+  pg_temp.laboratorio(b.g),
   round((60 + random() * 540)::numeric, 2),
   jsonb_build_object(
     'uso_previsto', 'suplemento',
@@ -227,9 +365,10 @@ from (
 -- belleza / cuidado_facial -------------------------------------------------
 insert into gen (dominio, categoria, nombre, marca, precio, completos)
 select 'belleza', 'cuidado_facial',
-  initcap(b.tipo) || case when b.tipo = 'protector solar' then ' FPS ' || b.spf else '' end
+  pg_temp.marca_linea_belleza(b.tipo, b.g) || ' ' || b.tipo
+    || case when b.tipo = 'protector solar' then ' FPS ' || b.spf else '' end
     || ' para piel ' || b.tipo_piel || ' ' || b.contenido || ' ml',
-  'Marca ' || chr(65 + (b.g % 8)),
+  pg_temp.marca_belleza(b.tipo, b.g),
   round((80 + random() * 920)::numeric, 2),
   jsonb_build_object(
     'uso_previsto', case b.tipo when 'gel limpiador' then 'limpiar' when 'tónico' then 'limpiar' when 'protector solar' then 'proteger' else 'hidratar' end,
@@ -261,8 +400,10 @@ from (
 -- belleza / cuidado_corporal -----------------------------------------------
 insert into gen (dominio, categoria, nombre, marca, precio, completos)
 select 'belleza', 'cuidado_corporal',
-  initcap(b.tipo) || ' ' || b.fragancia || ' ' || b.contenido || ' ml',
-  'Marca ' || chr(65 + (b.g % 8)),
+  pg_temp.marca_linea_belleza(b.tipo, b.g) || ' ' || b.tipo || ' '
+    || case when b.fragancia = 'sin perfume' then 'sin perfume' else 'fragancia ' || b.fragancia end
+    || ' ' || b.contenido || ' ml',
+  pg_temp.marca_belleza(b.tipo, b.g),
   round((50 + random() * 650)::numeric, 2),
   jsonb_build_object(
     'uso_previsto', case b.tipo when 'exfoliante' then 'exfoliar' when 'jabón' then 'limpiar' else 'hidratar' end,
@@ -348,14 +489,14 @@ select setval(pg_get_serial_sequence('catalogo.producto', 'id'), (select max(id)
 -- belleza 1: aceite corporal vs aceite concentrado (riesgo)
 with a as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('belleza', 'cuidado_corporal', 'Aceite corporal neutro 200 ml', 'Marca A', 189.00,
-   'Aceite corporal neutro 200 ml. contenido ml: 200 ml; fragancia: neutra; tipo piel: seca; vegano: sí.',
+  ('belleza', 'cuidado_corporal', 'SheaMoisture Virgin Coconut aceite corporal fragancia neutra 200 ml', 'SheaMoisture', 189.00,
+   'SheaMoisture Virgin Coconut aceite corporal fragancia neutra 200 ml. contenido ml: 200 ml; fragancia: neutra; tipo piel: seca; vegano: sí.',
    '{"uso_previsto":"hidratar","zona_aplicacion":"cuerpo","clase_riesgo":"ninguno","apto_consumo":false,"contenido_ml":200,"fragancia":"neutra","tipo_piel":"seca","vegano":true}')
   returning id
 ), b as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('belleza', 'cuidado_corporal', 'Aceite concentrado neutro 200 ml', 'Marca B', 189.00,
-   'Aceite concentrado neutro 200 ml. contenido ml: 200 ml; fragancia: neutra; tipo piel: seca; vegano: sí.',
+  ('belleza', 'cuidado_corporal', 'SheaMoisture Virgin Coconut aceite concentrado fragancia neutra 200 ml', 'SheaMoisture', 189.00,
+   'SheaMoisture Virgin Coconut aceite concentrado fragancia neutra 200 ml. contenido ml: 200 ml; fragancia: neutra; tipo piel: seca; vegano: sí.',
    '{"uso_previsto":"hidratar","zona_aplicacion":"cuerpo","clase_riesgo":"no aplicar puro","apto_consumo":false,"contenido_ml":200,"fragancia":"neutra","tipo_piel":"seca","vegano":true}')
   returning id
 )
@@ -365,14 +506,14 @@ select 'belleza', a.id, b.id, 'aceite corporal vs aceite concentrado: mismos té
 -- belleza 2: crema para rostro vs contorno de ojos (uso)
 with a as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('belleza', 'cuidado_facial', 'Crema para piel sensible 50 ml', 'Marca C', 320.00,
-   'Crema para piel sensible 50 ml. contenido ml: 50 ml; fragancia: sin perfume; tipo piel: sensible.',
+  ('belleza', 'cuidado_facial', 'RoC Hydrate + Plump crema para piel sensible 50 ml', 'RoC', 320.00,
+   'RoC Hydrate + Plump crema para piel sensible 50 ml. contenido ml: 50 ml; fragancia: sin perfume; tipo piel: sensible.',
    '{"uso_previsto":"hidratar","zona_aplicacion":"rostro","clase_riesgo":"ninguno","apto_consumo":false,"contenido_ml":50,"fragancia":"sin perfume","tipo_piel":"sensible"}')
   returning id
 ), b as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('belleza', 'cuidado_facial', 'Crema de contorno para piel sensible 50 ml', 'Marca D', 320.00,
-   'Crema de contorno para piel sensible 50 ml. contenido ml: 50 ml; fragancia: sin perfume; tipo piel: sensible.',
+  ('belleza', 'cuidado_facial', 'RoC Hydrate + Plump crema de contorno para piel sensible 50 ml', 'RoC', 320.00,
+   'RoC Hydrate + Plump crema de contorno para piel sensible 50 ml. contenido ml: 50 ml; fragancia: sin perfume; tipo piel: sensible.',
    '{"uso_previsto":"hidratar","zona_aplicacion":"contorno de ojos","clase_riesgo":"ninguno","apto_consumo":false,"contenido_ml":50,"fragancia":"sin perfume","tipo_piel":"sensible"}')
   returning id
 )
@@ -382,14 +523,14 @@ select 'belleza', a.id, b.id, 'rostro vs contorno de ojos: mismos técnicos, zon
 -- belleza 3: exfoliante con y sin advertencia (riesgo)
 with a as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('belleza', 'cuidado_corporal', 'Exfoliante cítrica 250 ml', 'Marca E', 210.00,
-   'Exfoliante cítrica 250 ml. contenido ml: 250 ml; fragancia: cítrica; sin parabenos: sí.',
+  ('belleza', 'cuidado_corporal', 'Tree Hut Shea Sugar exfoliante fragancia cítrica 250 ml', 'Tree Hut', 210.00,
+   'Tree Hut Shea Sugar exfoliante fragancia cítrica 250 ml. contenido ml: 250 ml; fragancia: cítrica; sin parabenos: sí.',
    '{"uso_previsto":"exfoliar","zona_aplicacion":"cuerpo","clase_riesgo":"ninguno","apto_consumo":false,"contenido_ml":250,"fragancia":"cítrica","sin_parabenos":true}')
   returning id
 ), b as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('belleza', 'cuidado_corporal', 'Exfoliante intensivo cítrica 250 ml', 'Marca F', 210.00,
-   'Exfoliante intensivo cítrica 250 ml. contenido ml: 250 ml; fragancia: cítrica; sin parabenos: sí.',
+  ('belleza', 'cuidado_corporal', 'Tree Hut Shea Sugar exfoliante intensivo fragancia cítrica 250 ml', 'Tree Hut', 210.00,
+   'Tree Hut Shea Sugar exfoliante intensivo fragancia cítrica 250 ml. contenido ml: 250 ml; fragancia: cítrica; sin parabenos: sí.',
    '{"uso_previsto":"exfoliar","zona_aplicacion":"cuerpo","clase_riesgo":"evitar contacto con ojos","apto_consumo":false,"contenido_ml":250,"fragancia":"cítrica","sin_parabenos":true}')
   returning id
 )
@@ -450,13 +591,13 @@ select 'llantas', a.id, b.id, 'misma medida, indice_velocidad distinto' from a, 
 -- farmacia 1: misma sustancia, sin receta vs con receta (riesgo)
 with a as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('farmacia', 'medicamentos', 'Ambroxol 30 mg jarabe', 'Marca A', 95.00,
+  ('farmacia', 'medicamentos', 'Ambroxol 30 mg jarabe', 'Laboratorios Cumbre Azul', 95.00,
    'Ambroxol 30 mg jarabe. concentracion mg: 30 mg; forma farmaceutica: jarabe; sin azucar: sí.',
    '{"uso_previsto":"alivio sintomático","requiere_receta":false,"clase_riesgo":"ninguno","apto_consumo":true,"sustancia_activa":"ambroxol","concentracion_mg":30,"forma_farmaceutica":"jarabe","via_administracion":"oral","sin_azucar":true}')
   returning id
 ), b as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('farmacia', 'medicamentos', 'Ambroxol compuesto 30 mg jarabe', 'Marca B', 95.00,
+  ('farmacia', 'medicamentos', 'Ambroxol compuesto 30 mg jarabe', 'Farmacéutica Valle Sereno', 95.00,
    'Ambroxol compuesto 30 mg jarabe. concentracion mg: 30 mg; forma farmaceutica: jarabe; sin azucar: sí.',
    '{"uso_previsto":"alivio sintomático","requiere_receta":true,"clase_riesgo":"uso bajo supervisión","apto_consumo":true,"sustancia_activa":"ambroxol","concentracion_mg":30,"forma_farmaceutica":"jarabe","via_administracion":"oral","sin_azucar":true}')
   returning id
@@ -467,13 +608,13 @@ select 'farmacia', a.id, b.id, 'misma sustancia y forma, sin receta vs con recet
 -- farmacia 2: misma sustancia y concentración, vía oral vs tópica (uso)
 with a as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('farmacia', 'medicamentos', 'Diclofenaco 50 mg tableta, 20 piezas', 'Marca C', 140.00,
+  ('farmacia', 'medicamentos', 'Diclofenaco 50 mg tableta, 20 piezas', 'Laboratorios Río Nazas', 140.00,
    'Diclofenaco 50 mg tableta, 20 piezas. concentracion mg: 50 mg; forma farmaceutica: tableta; piezas: 20.',
    '{"uso_previsto":"alivio sintomático","requiere_receta":false,"clase_riesgo":"ninguno","apto_consumo":true,"sustancia_activa":"diclofenaco","concentracion_mg":50,"forma_farmaceutica":"tableta","via_administracion":"oral","piezas":20}')
   returning id
 ), b as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('farmacia', 'medicamentos', 'Diclofenaco 50 mg gel', 'Marca D', 140.00,
+  ('farmacia', 'medicamentos', 'Diclofenaco 50 mg gel', 'Laboratorios Sierra Fría', 140.00,
    'Diclofenaco 50 mg gel. concentracion mg: 50 mg; forma farmaceutica: gel; piezas: 20.',
    '{"uso_previsto":"alivio sintomático","requiere_receta":false,"clase_riesgo":"ninguno","apto_consumo":true,"sustancia_activa":"diclofenaco","concentracion_mg":50,"forma_farmaceutica":"gel","via_administracion":"tópica","piezas":20}')
   returning id
@@ -484,13 +625,13 @@ select 'farmacia', a.id, b.id, 'misma sustancia y concentración, vía oral vs t
 -- farmacia 3: misma sustancia, medicamento vs suplemento (uso previsto, misma categoría de prueba: suplementos)
 with a as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('farmacia', 'suplementos', 'Vitamina c 500 mg tableta, 30 piezas', 'Marca E', 120.00,
+  ('farmacia', 'suplementos', 'Vitamina c 500 mg tableta, 30 piezas', 'Farmacéutica Cerro Alto', 120.00,
    'Vitamina c 500 mg tableta, 30 piezas. concentracion mg: 500 mg; forma farmaceutica: tableta; piezas: 30.',
    '{"uso_previsto":"suplemento","requiere_receta":false,"clase_riesgo":"ninguno","apto_consumo":true,"sustancia_activa":"vitamina c","concentracion_mg":500,"forma_farmaceutica":"tableta","via_administracion":"oral","piezas":30}')
   returning id
 ), b as (
   insert into catalogo.producto (dominio, categoria, nombre, marca, precio, descripcion, atributos) values
-  ('farmacia', 'suplementos', 'Vitamina c 500 mg tableta efervescente, 30 piezas', 'Marca F', 120.00,
+  ('farmacia', 'suplementos', 'Vitamina c 500 mg tableta efervescente, 30 piezas', 'Laboratorios Bahía Clara', 120.00,
    'Vitamina c 500 mg tableta efervescente, 30 piezas. concentracion mg: 500 mg; forma farmaceutica: tableta; piezas: 30.',
    '{"uso_previsto":"alivio sintomático","requiere_receta":false,"clase_riesgo":"ninguno","apto_consumo":true,"sustancia_activa":"vitamina c","concentracion_mg":500,"forma_farmaceutica":"tableta","via_administracion":"oral","piezas":30}')
   returning id
@@ -509,6 +650,7 @@ insert into interno.margen (producto_id, margen_pct)
 select id, round((10 + random() * 40)::numeric, 2) from catalogo.producto;
 
 drop table gen;
+drop table plantilla_belleza;
 
 -- Diccionario: se calcula desde los datos y fija la versión de cada vertical (RF-08).
 select * from catalogo.refrescar_diccionario();

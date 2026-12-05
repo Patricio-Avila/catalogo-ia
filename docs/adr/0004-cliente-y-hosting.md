@@ -1,6 +1,6 @@
 # ADR-0004: Cliente web en GitHub Pages y catálogo de tres verticales
 
-- Estado: aceptada, 2026-10-31. Reemplaza el punto 9 (hosting web) del ADR-0002. ADR-0003 queda reservado para la decisión del modelo. La vertical de ferretería del punto 4 queda sustituida por llantas en ADR-0005 el mismo día; el resto sigue vigente. La parte de React y Tailwind del punto 1 queda reemplazada por ADR-0006, aceptado el 2026-11-28: el cliente es TypeScript sin framework.
+- Estado: aceptada, 2026-10-31. Reemplaza el punto 9 (hosting web) del ADR-0002. ADR-0003 queda reservado para la decisión del modelo. La vertical de ferretería del punto 4 queda sustituida por llantas en ADR-0005 el mismo día; el resto sigue vigente. La parte de React y Tailwind del punto 1 queda reemplazada por ADR-0006, aceptado el 2026-11-28: el cliente es TypeScript sin framework. El punto 6 sigue vigente; ADR-0008 (2026-12-04) le da a farmacia laboratorios ficticios y a belleza marcas reales de Open Beauty Facts.
 - Decisores: Patricio Avila por el equipo (Valeria Hernández, Alejandro Gómez).
 - Ámbito: la aplicación con la que se prueba el sistema, dónde se sirve y qué catálogo muestra.
 

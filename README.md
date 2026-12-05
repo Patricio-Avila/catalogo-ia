@@ -39,4 +39,6 @@ pnpm medir                   # p50/p95 de las funciones de búsqueda (URL_BASE_A
 
 ## Licencia
 
-MIT. Ver `LICENSE`. Excepción: `eval/resultados/obf-muestra.json` es un extracto de Open Beauty Facts bajo ODbL v1.0; ver `eval/resultados/LICENCIA_OBF.md`.
+MIT. Ver `LICENSE`. Excepciones bajo ODbL v1.0, derivadas de Open Beauty Facts: el bloque de plantillas de marcas de belleza en `supabase/seed.sql` y `eval/resultados/obf-muestra.json`. Ver `LICENCIA_OBF.md`.
+
+Datos de Open Beauty Facts (https://world.openbeautyfacts.org), disponibles bajo la Open Database License. En la demo, las marcas y líneas de belleza son reales; presentación, precio y atributos son simulados. Los laboratorios de farmacia son ficticios (ADR-0008).

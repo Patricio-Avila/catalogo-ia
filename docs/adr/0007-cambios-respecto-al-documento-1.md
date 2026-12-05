@@ -24,6 +24,7 @@ Esta tabla es la lista única de cambios. Los documentos 2 y 3 la citan; un camb
 | 8 | Tope de tiempo del agente (G4) | `statement_timeout` de 2 s (S8, migración 0002) | 5 s, por la instancia nano del plan Free; el tope de filas no cambia | 2026-11-22, migración 0009 | Documento 3 |
 | 9 | Conexión de la Edge Function | Driver por el pooler en modo transacción, sin más | Socket con TCP y TLS de Deno, tope de 12 s por operación, 503 con un reintento del cliente | 2026-11-23 y 2026-11-28, enmiendas de ADR-0002 | Documento 3 |
 | 10 | Dónde se midió T8 | Supabase local con hardware documentado (ADR-0001, `CLAUDE.md` §7.3) | Tamaños, clase de índice y planes medidos en la nube; las funciones de 0007, en CI | 2026-11-14 y 2026-11-21, `t8_resultados.md` | Documento 2 |
+| 11 | Nombres del catálogo | Nombres sintéticos y marcas "Marca A" a "Marca H" (`CLAUDE.md` §7.4) | Belleza: marca y línea reales de Open Beauty Facts (ODbL) con atributos simulados; farmacia: laboratorios ficticios; llantas sin cambio. Aviso de catálogo simulado | 2026-12-04, ADR-0008, migración 0012 | Documento 2 |
 
 ## Consecuencias
 

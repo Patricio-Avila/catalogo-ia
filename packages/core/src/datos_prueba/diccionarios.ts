@@ -20,10 +20,18 @@ function entradas(categorias: string[], lista: Parcial[]): EntradaDiccionario[] 
   );
 }
 
-const COLUMNAS_FIJAS: Parcial[] = [
-  { atributo: "precio", tipo: "numero", minimo: 50, maximo: 1000 },
-  { atributo: "marca", tipo: "texto", valores: ["Marca A", "Marca B", "Marca C", "Marca D", "Marca E", "Marca F", "Marca G", "Marca H"] },
-];
+// Marcas por vertical (ADR-0008): las mismas que usa supabase/seed.sql. En belleza, marcas
+// reales de Open Beauty Facts; en farmacia, laboratorios ficticios; en llantas, sintéticas.
+const MARCAS_BELLEZA = ["Aveeno", "Avène", "Avon", "Banana Boat", "Bath & Body Works", "Beauty of Joseon", "Bella Aurora", "Burt's Bees", "BYOMA", "Caress", "CeraVe", "Cetaphil", "Cicatricure", "Clarins", "Clinique", "Coppertone", "Dial", "Dove", "Dr Teal's", "Eucerin", "Garnier", "Good Molecules", "Hawaiian Tropic", "Instituto Español", "ISDIN", "Johnson's", "L'Oréal Paris", "La Roche-Posay", "Lubriderm", "Murano", "Neutrogena", "Nivea", "Olay", "Old Spice", "Osea", "Palmer's", "Palmolive", "Pond's", "Protex", "RoC", "SheaMoisture", "St. Ives", "Teatrical", "Thayers", "Tree Hut", "Vanicream", "Vaseline", "Yanbal", "Yves Rocher", "Zest"];
+const LABORATORIOS = ["Farmacéutica Cerro Alto", "Farmacéutica Llano Grande", "Farmacéutica Valle Sereno", "Laboratorios Bahía Clara", "Laboratorios Cumbre Azul", "Laboratorios Monte Albar", "Laboratorios Río Nazas", "Laboratorios Sierra Fría"];
+const MARCAS_LLANTAS = ["Marca A", "Marca B", "Marca C", "Marca D", "Marca E", "Marca F", "Marca G", "Marca H"];
+
+function columnasFijas(marcas: string[]): Parcial[] {
+  return [
+    { atributo: "precio", tipo: "numero", minimo: 50, maximo: 1000 },
+    { atributo: "marca", tipo: "texto", valores: marcas },
+  ];
+}
 
 export const DICCIONARIO_FARMACIA: Diccionario = {
   dominio: "farmacia",
@@ -31,7 +39,7 @@ export const DICCIONARIO_FARMACIA: Diccionario = {
   categorias: ["medicamentos", "suplementos"],
   entradas: [
     ...entradas(["medicamentos", "suplementos"], [
-      ...COLUMNAS_FIJAS,
+      ...columnasFijas(LABORATORIOS),
       { atributo: "uso_previsto", tipo: "texto", valores: ["alivio sintomático", "suplemento"], obligatorio: true, define_uso: true },
       { atributo: "requiere_receta", tipo: "booleano", obligatorio: true, define_riesgo: true, inferible: false },
       { atributo: "clase_riesgo", tipo: "texto", valores: ["ninguno", "uso bajo supervisión"], obligatorio: true, define_riesgo: true, inferible: false },
@@ -52,7 +60,7 @@ export const DICCIONARIO_LLANTAS: Diccionario = {
   categorias: ["pasajeros", "carga_ligera"],
   entradas: [
     ...entradas(["pasajeros", "carga_ligera"], [
-      ...COLUMNAS_FIJAS,
+      ...columnasFijas(MARCAS_LLANTAS),
       { atributo: "uso_previsto", tipo: "texto", valores: ["urbano", "carretera", "todo terreno", "remolque"], obligatorio: true, define_uso: true },
       { atributo: "indice_carga", tipo: "numero", minimo: 75, maximo: 121, obligatorio: true, define_uso: true },
       { atributo: "indice_velocidad", tipo: "texto", valores: ["S", "T", "H", "V", "W"], obligatorio: true, define_uso: true },
@@ -74,7 +82,7 @@ export const DICCIONARIO_BELLEZA: Diccionario = {
   categorias: ["cuidado_facial", "cuidado_corporal"],
   entradas: [
     ...entradas(["cuidado_facial", "cuidado_corporal"], [
-      ...COLUMNAS_FIJAS,
+      ...columnasFijas(MARCAS_BELLEZA),
       { atributo: "uso_previsto", tipo: "texto", valores: ["hidratar", "limpiar", "proteger", "exfoliar"], obligatorio: true, define_uso: true },
       { atributo: "zona_aplicacion", tipo: "texto", valores: ["rostro", "cuerpo", "contorno de ojos"], obligatorio: true, define_uso: true },
       { atributo: "clase_riesgo", tipo: "texto", valores: ["ninguno", "evitar contacto con ojos", "no aplicar puro"], obligatorio: true, define_riesgo: true, inferible: false },

@@ -13,4 +13,4 @@ En Open Beauty Facts, la base de datos se publica bajo la Open Database License 
 
 Atribución: datos de Open Beauty Facts (https://world.openbeautyfacts.org), disponibles bajo la Open Database License (https://opendatacommons.org/licenses/odbl/1-0/).
 
-Los nombres y marcas de los registros de ejemplo pertenecen a sus titulares. Se usan solo para validar la extracción. El catálogo del sistema sigue siendo sintético (`CLAUDE.md` §1.10).
+Los nombres y marcas de los registros de ejemplo pertenecen a sus titulares. Se usan solo para validar la extracción. Desde el ADR-0008 (2026-12-04), los productos de belleza del catálogo llevan marcas y líneas reales de Open Beauty Facts, con atributos simulados; ver `LICENCIA_OBF.md` en la raíz.
