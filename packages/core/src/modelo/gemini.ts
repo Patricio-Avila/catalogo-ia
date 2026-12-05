@@ -15,7 +15,7 @@
 import { z } from "zod";
 import type { Diccionario } from "../contrato/diccionario";
 import { FiltroPropuesto, OPERADORES_POR_TIPO, Operador } from "../contrato/filtros";
-import type { AdaptadorModelo, PeticionModelo, RespuestaModelo } from "./interfaz";
+import type { AdaptadorModelo, PeticionModelo, RespuestaModelo, UsoModelo } from "./interfaz";
 
 export const MODELO_GEMINI_POR_OMISION = "gemini-3.5-flash-lite";
 export const URL_GEMINI_INTERACTIONS = "https://generativelanguage.googleapis.com/v1/interactions";
@@ -90,8 +90,9 @@ export interface OpcionesGemini {
 
 export class AdaptadorGemini implements AdaptadorModelo {
   readonly nombre: string;
+  /** Identificador del modelo; el tope de gasto lo busca en servicio.precio_modelo. */
+  readonly modelo: string;
   private readonly apiKey: string;
-  private readonly modelo: string;
   private readonly endpoint: string;
   private readonly timeoutMs: number;
   private readonly maxOutputTokens: number;
@@ -172,11 +173,13 @@ export class AdaptadorGemini implements AdaptadorModelo {
         return respuestaAclaracionSegura();
       }
 
+      const uso = extraerUso(cuerpo);
       return {
         categoria: validado.data.categoria ?? null,
         reiniciar: validado.data.reiniciar ?? false,
         filtros: validado.data.filtros,
         aclaracion: validado.data.aclaracion ?? null,
+        ...(uso ? { uso } : {}),
       };
     } catch (err) {
       const esAbort = err instanceof Error && err.name === "AbortError";
@@ -233,7 +236,34 @@ function extraerTextoInteraccion(cuerpo: unknown): string | null {
   return unido.length > 0 ? unido : null;
 }
 
-function construirInstruccionSistema(
+/**
+ * Tokens que reporta el proveedor, si los reporta. Solo sirve para registrar el
+ * consumo real: el tope de gasto aparta siempre el peor caso antes de llamar.
+ * Se aceptan los nombres de la API de Interactions y los de generateContent.
+ */
+export function extraerUso(cuerpo: unknown): UsoModelo | null {
+  if (!cuerpo || typeof cuerpo !== "object") return null;
+  const registro = cuerpo as Record<string, unknown>;
+  const uso = (registro.usage ?? registro.usageMetadata ?? registro.usage_metadata) as Record<string, unknown> | undefined;
+  if (!uso || typeof uso !== "object") return null;
+  const numero = (...claves: string[]): number | null => {
+    for (const c of claves) {
+      const v = uso[c];
+      if (typeof v === "number" && Number.isFinite(v) && v >= 0) return Math.trunc(v);
+    }
+    return null;
+  };
+  const entrada = numero("total_input_tokens", "input_tokens", "promptTokenCount", "prompt_token_count");
+  const salida = numero("total_output_tokens", "output_tokens", "candidatesTokenCount", "candidates_token_count");
+  if (entrada === null || salida === null) return null;
+  // El razonamiento se cobra como salida y se reporta aparte: en Interactions,
+  // total_output_tokens no lo incluye (total_tokens = entrada + salida + razonamiento).
+  const razonamiento =
+    numero("total_thought_tokens", "thought_tokens", "total_reasoning_tokens", "reasoning_tokens", "thoughtsTokenCount", "thoughts_token_count") ?? 0;
+  return { tokensEntrada: entrada, tokensSalida: salida + razonamiento };
+}
+
+export function construirInstruccionSistema(
   diccionario: Diccionario,
   filtrosVigentes: PeticionModelo["filtrosVigentes"],
 ): string {

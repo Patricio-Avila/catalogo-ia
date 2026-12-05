@@ -3,6 +3,7 @@
 // resultados reales.
 
 import { CacheMemoria, type CacheInterpretaciones } from "../cache/clave";
+import { PRESUPUESTO_CERRADO, type PresupuestoModelo } from "../modelo/presupuesto";
 import type { Diccionario, Vertical } from "../contrato/diccionario";
 import type { Dominio, ObjetoFiltros } from "../contrato/filtros";
 import type { Faceta, ResultadoBusqueda } from "../contrato/respuestas";
@@ -13,6 +14,8 @@ import type { AccesoDatos } from "./acceso";
 export class AccesoNulo implements AccesoDatos {
   readonly nombre = "nulo";
   readonly cache: CacheInterpretaciones = new CacheMemoria();
+  /** Sin base no hay tope verificable: el modelo que cobra no se llama. */
+  readonly presupuesto: PresupuestoModelo = PRESUPUESTO_CERRADO;
   /** Registro de llamadas, para que las pruebas verifiquen qué se consultó. */
   readonly llamadas: { metodo: "buscar" | "facetas" | "diccionario" | "verticales"; objeto?: ObjetoFiltros }[] = [];
 

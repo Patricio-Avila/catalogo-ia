@@ -1,6 +1,6 @@
 # ADR-0003: Adaptador de modelo activo sin costo y estrategia enchufable (D-01)
 
-- Estado: aceptada, 2026-11-16. Cierra la decisión abierta D-01 de `CLAUDE.md` §5 bajo restricción de costo cero y autonomía sin dependencia obligatoria de API externa. Revisión del adaptador interactivo el 2026-11-28 (ver al final).
+- Estado: aceptada, 2026-11-16. Cierra la decisión abierta D-01 de `CLAUDE.md` §5 bajo restricción de costo cero y autonomía sin dependencia obligatoria de API externa. Revisión del adaptador interactivo el 2026-11-28 y enmienda del 2026-12-03 con el tope de gasto en la base (ver al final).
 - Decisores: Patricio Avila por el equipo (Valeria Hernández, Alejandro Gómez).
 - Ámbito: capa de interpretación en `packages/core/src/modelo/`, Edge Function (`supabase/functions/api/index.ts`), cliente web (`apps/web/src/cliente_api.ts`) y evaluación del sistema.
 
@@ -85,3 +85,16 @@ Advertencias para el documento 3:
 - Tres consultas del banco no se pueden acertar con ningún adaptador. Piden valores fuera del rango del diccionario, y G1 los descarta: F05 (10 mg) y F06 (20 mg), cuando `concentracion_mg` en medicamentos va de 30 a 1000; y L08 (precio menor a 850), cuando el mínimo en pasajeros es 900.54. Corregir el banco le toca al equipo. Mientras tanto, el máximo alcanzable es `27/30`.
 - La regla 3 puede proponer una categoría que el banco espera nula: en F03 los resultados son los mismos, pero el objeto no coincide.
 
+
+## Enmienda del 2026-12-03: tope de gasto del modelo en la base
+
+El equipo decidió activar Gemini en la demo con un gasto máximo de 100 MXN al mes. `LimiteMemoria` no basta para eso: vive en la memoria de cada instancia de la Edge Function, se reinicia con ella y toma la IP de cabeceras que el cliente también puede enviar (`cf-connecting-ip`, `x-real-ip`, `x-forwarded-for`). La documentación de Supabase no dice cuál fija la plataforma, así que el límite por IP queda como medida de mejor esfuerzo. El tope de dinero no depende de la IP:
+
+1. La migración 0011 crea `servicio.precio_modelo`, `servicio.tope_modelo` y `servicio.consumo_modelo`. Antes de cada llamada, `servicio.reservar_llamada_modelo()` aparta el costo del peor caso: 4,000 tokens de entrada y 512 de salida, al precio del modelo y a 20 MXN/USD. La petición más larga que arma el núcleo mide unos 6,000 caracteres (Vitest lo verifica). Con `gemini-3.5-flash-lite` (0.30 USD por millón de tokens de entrada y 2.50 por millón de salida, nivel de pago, consultado el 2026-12-03 en https://aistudio.google.com/docs/pricing), cada reserva aparta 0.0496 MXN. Eso da unas 2,000 llamadas al mes.
+2. El tope diario es el 10 % del mensual (10 MXN, unas 200 llamadas), para que el abuso de un día no agote el mes. Un candado de transacción serializa las reservas.
+3. Lo apartado no se devuelve. `servicio.registrar_consumo_modelo()` anota los tokens que reporta el proveedor, y cada llamada cuenta lo mayor entre lo reservado y lo real.
+4. Falla cerrada: sin base, con un modelo sin precio o sin configuración, no se llama a Gemini. En esos casos, y al agotarse el tope, la búsqueda por texto usa `AdaptadorInteractivo`, sin costo, y su respuesta no se guarda en caché.
+5. El agente solo ejecuta las dos funciones; no ve ni modifica las tablas. Ni `catalogo_duenio` puede cambiar el tope o los precios (pgTAP `08_tope_modelo`). Cambiarlos es tarea del administrador con una migración nueva.
+6. La clave vive solo en `supabase secrets` y viaja solo en la cabecera `x-goog-api-key`. Vitest verifica que no aparece en las respuestas de la API ni en los registros, aunque el proveedor la repita. CI falla si un archivo versionado contiene algo con forma de clave de Google.
+
+Si la clave es del nivel gratuito, el tope cuenta como si se pagara. En la consola de Google, a cargo del equipo, quedan tres medidas: restringir la clave a la API de Generative Language, fijar una cuota de solicitudes por día y crear una alerta de presupuesto. La alerta solo avisa; el corte lo hace la base. La decisión del 2026-11-21 de no correr el banco de evaluación contra Gemini no cambia.

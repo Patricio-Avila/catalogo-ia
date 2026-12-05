@@ -18,7 +18,21 @@ export interface AclaracionPropuesta {
   opciones: string[];
 }
 
+/** Tokens consumidos en una llamada, si el proveedor los reporta (tope de gasto). */
+export interface UsoModelo {
+  tokensEntrada: number;
+  /** Incluye los tokens de razonamiento, que se cobran como salida. */
+  tokensSalida: number;
+}
+
 export interface RespuestaModelo {
+  /** Consumo real de la llamada; solo los adaptadores que cobran lo llenan. */
+  uso?: UsoModelo;
+  /**
+   * true si respondió el intérprete sin costo porque el tope de gasto no alcanzó. No se
+   * guarda en caché, para que la misma frase vuelva al modelo cuando haya tope.
+   */
+  respaldo?: boolean;
   /** Categoría que el texto hace evidente; null o ausente si no. */
   categoria?: string | null;
   filtros: FiltroPropuesto[];
