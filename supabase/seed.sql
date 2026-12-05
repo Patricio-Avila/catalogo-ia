@@ -15,8 +15,8 @@
 --     farmacia, nombre genérico de la sustancia y laboratorio ficticio, solo
 --     sustancias genéricas y usos amplios, nunca indicaciones clínicas; en llantas,
 --     "Marca A" a "Marca H" (la vertical no se muestra en la demo).
---   - Marca y nombre se eligen sin llamar a random(): así la secuencia de la semilla,
---     y con ella atributos, precios y coberturas, no depende de los nombres.
+--   - Marca y nombre se eligen sin llamar a random() y se ponen al final de la
+--     generación: atributos, precios, coberturas y descripciones no dependen de ellos.
 -- Del orden de 10^5 productos: 16,667 por categoría, seis categorías.
 
 select setseed(0.42);
@@ -245,7 +245,7 @@ insert into gen (dominio, categoria, nombre, marca, precio, completos)
 select 'farmacia', 'medicamentos',
   initcap(b.sustancia) || ' ' || b.conc || ' mg ' || b.forma
     || case when b.forma in ('jarabe', 'suspensión', 'gel') then '' else ', ' || b.piezas || ' piezas' end,
-  pg_temp.laboratorio(b.g),
+  'Marca ' || chr(65 + (b.g % 8)),
   round((30 + random() * 570)::numeric, 2),
   jsonb_build_object(
     'uso_previsto', 'alivio sintomático',
@@ -273,7 +273,7 @@ from (
 insert into gen (dominio, categoria, nombre, marca, precio, completos)
 select 'farmacia', 'suplementos',
   initcap(b.sustancia) || ' ' || b.conc || ' mg ' || b.forma || ', ' || b.piezas || ' piezas',
-  pg_temp.laboratorio(b.g),
+  'Marca ' || chr(65 + (b.g % 8)),
   round((60 + random() * 540)::numeric, 2),
   jsonb_build_object(
     'uso_previsto', 'suplemento',
@@ -365,10 +365,9 @@ from (
 -- belleza / cuidado_facial -------------------------------------------------
 insert into gen (dominio, categoria, nombre, marca, precio, completos)
 select 'belleza', 'cuidado_facial',
-  pg_temp.marca_linea_belleza(b.tipo, b.g) || ' ' || b.tipo
-    || case when b.tipo = 'protector solar' then ' FPS ' || b.spf else '' end
+  initcap(b.tipo) || case when b.tipo = 'protector solar' then ' FPS ' || b.spf else '' end
     || ' para piel ' || b.tipo_piel || ' ' || b.contenido || ' ml',
-  pg_temp.marca_belleza(b.tipo, b.g),
+  'Marca ' || chr(65 + (b.g % 8)),
   round((80 + random() * 920)::numeric, 2),
   jsonb_build_object(
     'uso_previsto', case b.tipo when 'gel limpiador' then 'limpiar' when 'tónico' then 'limpiar' when 'protector solar' then 'proteger' else 'hidratar' end,
@@ -400,10 +399,8 @@ from (
 -- belleza / cuidado_corporal -----------------------------------------------
 insert into gen (dominio, categoria, nombre, marca, precio, completos)
 select 'belleza', 'cuidado_corporal',
-  pg_temp.marca_linea_belleza(b.tipo, b.g) || ' ' || b.tipo || ' '
-    || case when b.fragancia = 'sin perfume' then 'sin perfume' else 'fragancia ' || b.fragancia end
-    || ' ' || b.contenido || ' ml',
-  pg_temp.marca_belleza(b.tipo, b.g),
+  initcap(b.tipo) || ' ' || b.fragancia || ' ' || b.contenido || ' ml',
+  'Marca ' || chr(65 + (b.g % 8)),
   round((50 + random() * 650)::numeric, 2),
   jsonb_build_object(
     'uso_previsto', case b.tipo when 'exfoliante' then 'exfoliar' when 'jabón' then 'limpiar' else 'hidratar' end,
@@ -468,6 +465,47 @@ where dominio = 'belleza';
 update gen set descripcion = interno.redactar_descripcion(
   nombre, completos, presentes,
   array['uso_previsto', 'clase_riesgo', 'apto_consumo', 'requiere_receta', 'zona_aplicacion', 'indice_carga', 'indice_velocidad']);
+
+-- ---------------------------------------------------------------------------
+-- Nombres definitivos (ADR-0008): se ponen al final, cuando la semilla ya se usó.
+-- Si entraran en la generación, cambiaría el largo de las filas y con él el orden
+-- físico en que las actualizaciones de cobertura recorren la tabla: la misma semilla
+-- daría otras coberturas y otras descripciones. Aquí solo cambian nombre, marca y el
+-- inicio de la descripción, que repite el nombre. g es la posición del producto en
+-- su categoría, la misma de generate_series; el tipo de belleza sale del nombre
+-- provisional ("Crema ...", "Gel Limpiador ...").
+-- ---------------------------------------------------------------------------
+
+update gen set
+  nombre = n.nombre,
+  marca = n.marca,
+  descripcion = n.nombre || substr(gen.descripcion, length(gen.nombre) + 1)
+from (
+  select f.id,
+    case
+      when f.dominio = 'farmacia' then f.nombre
+      when f.categoria = 'cuidado_facial' then
+        pg_temp.marca_linea_belleza(f.tipo, f.g) || ' ' || f.tipo
+          || case when f.tipo = 'protector solar' then ' FPS ' || (f.completos ->> 'spf') else '' end
+          || ' para piel ' || (f.completos ->> 'tipo_piel') || ' ' || (f.completos ->> 'contenido_ml') || ' ml'
+      else
+        pg_temp.marca_linea_belleza(f.tipo, f.g) || ' ' || f.tipo || ' '
+          || case when f.completos ->> 'fragancia' = 'sin perfume' then 'sin perfume' else 'fragancia ' || (f.completos ->> 'fragancia') end
+          || ' ' || (f.completos ->> 'contenido_ml') || ' ml'
+    end as nombre,
+    case when f.dominio = 'farmacia' then pg_temp.laboratorio(f.g) else pg_temp.marca_belleza(f.tipo, f.g) end as marca
+  from (
+    select id, dominio, categoria, nombre, completos,
+      (id - min(id) over (partition by categoria) + 1)::integer as g,
+      (select t from unnest(array['crema', 'sérum', 'gel limpiador', 'tónico', 'protector solar',
+                                  'loción', 'aceite', 'exfoliante', 'crema corporal', 'jabón']) as t
+       where gen.nombre like initcap(t) || ' %'
+       order by length(t) desc limit 1) as tipo
+    from gen
+    where dominio in ('farmacia', 'belleza')
+  ) f
+) n
+where n.id = gen.id;
 
 -- ---------------------------------------------------------------------------
 -- Carga: producto (con cobertura) y verdad (completa)

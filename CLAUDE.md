@@ -128,7 +128,7 @@ Del 2026-10-31 (ADR-0005, sustituye la vertical de ferretería del ADR-0004):
 Del 2026-12-04 (ADR-0008, cambia la regla de nombres de §7.4):
 
 - Belleza lleva marca y línea reales de Open Beauty Facts (88 plantillas curadas, 50 marcas; ODbL, ver `LICENCIA_OBF.md`), con presentación, precio y atributos simulados. Farmacia conserva el nombre genérico y lleva laboratorios ficticios; nunca marcas reales. Llantas no cambia.
-- Marca y nombre se eligen sin `random()`: atributos, precios, ids y verdad del generador no dependen de los nombres.
+- Marca y nombre se eligen sin `random()` y se ponen al final de la generación: atributos, precios, ids, coberturas y verdad del generador no dependen de los nombres.
 - Belleza y farmacia muestran un aviso de catálogo simulado; el de belleza da la atribución ODbL (migración 0012).
 
 ## 5. Decisiones abiertas

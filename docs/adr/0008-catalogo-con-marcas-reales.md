@@ -22,10 +22,11 @@ Hay datos abiertos de productos de belleza con marca y nombre: Open Beauty Facts
    - La marca pasa a ser uno de ocho laboratorios ficticios.
    - No se inventan nombres comerciales: no podemos verificar que no coincidan con una marca registrada. En farmacia, atribuir a una marca real una presentación o un estado de receta que no tiene es un riesgo.
 3. **Llantas no cambia** y conserva "Marca A" a "Marca H".
-4. **Elección sin azar.**
-   - Marca y nombre se eligen sin llamar a `random()`.
-   - La secuencia de la semilla queda igual, y con ella los ids, atributos, precios, coberturas, la verdad del generador y los pares trampa.
-   - Una prueba temporal en CI lo comprobó contra la huella de la carga anterior en la nube.
+4. **Elección sin azar y al final.**
+   - Marca y nombre se eligen sin llamar a `random()` y se ponen después de generar atributos, coberturas y descripciones.
+   - Ponerlos durante la generación movía las coberturas. El largo de las filas cambia el orden físico en que las actualizaciones recorren la tabla temporal, y con él la fila a la que le toca cada número de la semilla.
+   - Así quedan iguales que antes los ids, atributos, precios, coberturas, la verdad del generador, los pares trampa y las descripciones, salvo el nombre con el que empiezan.
+   - Una prueba temporal en CI lo comprobó contra la huella del generador anterior.
    - El banco de evaluación no cambia.
 5. **Aviso en pantalla** (migración 0012). Belleza y farmacia dicen que el catálogo es simulado. El aviso de belleza da además la atribución que pide la ODbL. La ficha de cada producto repite el aviso.
 6. **Licencia.**
