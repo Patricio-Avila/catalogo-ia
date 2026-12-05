@@ -332,8 +332,8 @@ describe("Ficha del producto", () => {
     const ficha = columnaDetalle(contenedor.innerHTML);
 
     // Encabezado en orden: nombre, marca, precio, categoría legible
-    expect(ficha.indexOf("Crema facial hidratante 50 ml")).toBeLessThan(ficha.indexOf("Marca A"));
-    expect(ficha.indexOf("Marca A")).toBeLessThan(ficha.indexOf("$289.00"));
+    expect(ficha.indexOf("Crema facial hidratante 50 ml")).toBeLessThan(ficha.indexOf("Nivea"));
+    expect(ficha.indexOf("Nivea")).toBeLessThan(ficha.indexOf("$289.00"));
     expect(ficha.indexOf("$289.00")).toBeLessThan(ficha.indexOf("Cuidado facial"));
 
     const contexto = seccion(ficha, "ficha-contexto");
